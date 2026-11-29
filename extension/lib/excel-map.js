@@ -54,8 +54,8 @@ function headerSum(d, keys, labels) {
 export const VEHICLE_CONDITION_FIELDS = ['Location Address']; // "Place of Accident/Pickup Location"
 
 // Contract Period (D8) = Policy Inception Date … + CONTRACT_YEARS − 1 day, written "DD/MM/YYYY - DD/MM/YYYY".
-// (User's example: 28/03/2026 → "28/03/2026 - 27/03/2028". Set to 1 for one-year policies.)
-export const CONTRACT_YEARS = 2;
+// (User confirmed one year: 11/03/2026 → "11/03/2026 - 10/03/2027".)
+export const CONTRACT_YEARS = 1;
 
 const slash = dt => fmt(dt).replace(/-/g, '/');
 

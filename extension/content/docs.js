@@ -64,7 +64,9 @@ const diag = text => {
           ? blob.type
           : (/\.pdf$/i.test(f.url) ? 'application/pdf' : /\.png$/i.test(f.url) ? 'image/png' : 'image/jpeg');
         if (mime.startsWith('image/')) {
-          try { blob = await shrink(blob); mime = blob.type || mime; } catch (_) { /* send original */ }
+          // Handwritten claim-form pages need detail; licence images are printed and stay small.
+          const hand = /CLAIM FORM/.test(s.name);
+          try { blob = await shrink(blob, hand ? 3000 : 1600, hand ? 0.92 : 0.85); mime = blob.type || mime; } catch (_) { /* send original */ }
         }
         files.push({ section: s.name, mime, data: await toBase64(blob) });
       } catch (e) {
@@ -75,9 +77,9 @@ const diag = text => {
   diag(`sending ${files.length} file(s) (${Math.round(files.reduce((n, f) => n + f.data.length, 0) / 1024)} KB as text)${errors.length ? `, ${errors.length} error(s)` : ''}`);
   await chrome.runtime.sendMessage({ type: 'docsFiles', jobId, files, errors });
 
-  // Longest side ≤ 1600 px, JPEG 85% — plenty for reading text, much smaller to upload and process.
-  async function shrink(blob) {
-    const MAX = 1600;
+  // Longest side ≤ MAX px as JPEG: 1600 px / 85% is plenty for printed text; handwriting gets 3000 px / 92%
+  // (at 1600 px a full handwritten page lost too much detail and the accident description came back empty).
+  async function shrink(blob, MAX, quality) {
     const bmp = await createImageBitmap(blob);
     const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
     if (scale === 1 && blob.size < 400 * 1024) { bmp.close(); return blob; }
@@ -88,7 +90,7 @@ const diag = text => {
     ctx.fillRect(0, 0, w, hgt);
     ctx.drawImage(bmp, 0, 0, w, hgt);
     bmp.close();
-    const out = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 });
+    const out = await canvas.convertToBlob({ type: 'image/jpeg', quality });
     return out.size < blob.size ? out : blob;
   }
 

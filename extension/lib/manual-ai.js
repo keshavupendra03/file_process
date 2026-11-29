@@ -26,7 +26,7 @@ ${stripIntro(DRIVING_LICENCE.prompt)}
 Reply with ONLY one JSON object exactly in this shape — no explanation, no markdown, no code block:
 ${JSON.stringify({ claim_form: skeleton(CLAIM_FORM.schema), driving_licence: skeleton(DRIVING_LICENCE.schema) }, null, 2)}
 
-Use null for anything you cannot read. Never guess. Dates must be DD-MM-YYYY. Confidence values are numbers from 0 to 1.`;
+Give your best reading of the accident description (doubtful words marked [?]); for other items use null if you cannot read them. Never invent anything that is not written. Dates must be DD-MM-YYYY. Confidence values are numbers from 0 to 1.`;
 
 const pick = (obj, keys) => Object.fromEntries(keys.map(k => [k, obj && obj[k] !== undefined ? obj[k] : null]));
 

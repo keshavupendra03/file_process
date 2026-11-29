@@ -501,6 +501,14 @@
     async fillQuestionnaire(args) {
       requireWrite(args);
       const { answers } = args;
+      // replace: { question: old answer } — overwrite only while the row still shows exactly that old answer.
+      const replace = args.replace || {};
+      const existing = (q, ans) => {
+        const now = norm(ans);
+        if (!now) return null;
+        if (q in replace && now === norm(replace[q])) return null; // allowed to overwrite
+        return q in replace ? `kept (CRM now shows "${ans}", not "${replace[q]}")` : 'kept';
+      };
       if (!qa()) throw new Error('Open the Questionnaire tab first.');
       if (hasPendingChanges()) throw new Error('The Questionnaire has unsaved changes. Save or undo them (or press F5) before filling.');
       if (!controlFor(qa(), F_A)) throw new Error('Answer column not found on the Questionnaire.');
@@ -534,7 +542,7 @@
           }
           if (crmSaid()) return stop(q, crmSaid());
           if (i < 0) { results[q] = 'question not found'; continue; }
-          if ((records()[i][F_A] || '').trim()) { results[q] = 'kept'; continue; }
+          { const k = existing(q, records()[i][F_A]); if (k) { results[q] = k; continue; } }
 
           // 1. Click the row's Answer cell, like a user. This moves BOTH the grid's active cell and
           //    Siebel's current record. (Selecting via the presentation model alone left the grid's
@@ -542,7 +550,7 @@
           const ed = await openAnswerEditor(i, q);
           if (crmSaid()) return stop(q, crmSaid());
           if (!ed) return stop(q, `could not open the Answer box on row "${q}" — nothing written`);
-          if (current(F_A)) { results[q] = 'kept'; continue; } // answered meanwhile
+          { const k = existing(q, field(qa(), F_A)); if (k) { results[q] = k; continue; } } // answered meanwhile
 
           // 2. Type the value and confirm the cell (Enter), exactly as a user would.
           ed.focus();

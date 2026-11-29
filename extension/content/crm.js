@@ -93,7 +93,8 @@
   const SCREENS = {
     questionnaire: { title: 'Questionnaire auto-fill', labelHead: 'Question',
       // ~5–8 s per row (click, save, reload) — allow up to 10 minutes.
-      fill: rows => bridge('fillQuestionnaire', { answers: Object.fromEntries(rows.map(r => [r.key, r.proposed.trim()])), allowWrite: true }, 600000) },
+      fill: rows => bridge('fillQuestionnaire', { answers: Object.fromEntries(rows.map(r => [r.key, r.proposed.trim()])),
+        replace: Object.fromEntries(rows.filter(r => r.replace).map(r => [r.key, r.current])), allowWrite: true }, 600000) },
     vehicle: { title: 'Vehicle Condition auto-fill', labelHead: 'Field', fill: rows => fillForm('vehicle', rows) },
     header: { title: 'Appraisal header fields', labelHead: 'Field', fill: rows => fillForm('header', rows) },
     claimdetail: { title: 'Excel checklist' },

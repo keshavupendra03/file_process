@@ -114,16 +114,16 @@ export const CLAIM_FORM = {
   prompt: `These images are the pages of an Indian motor insurance claim form ("Duly Complete Claim Form"), filled in by hand. Handwriting may be in Hindi or English.
 
 Extract:
-1. accident_description_original: transcribe exactly what is written in the section describing how the accident occurred (e.g. "Please describe how the accident occurred" / दुर्घटना कैसे हुई). Keep the original language.
-2. accident_description_english: rewrite that description in simple, plain English — 1 to 2 short sentences, past tense, third person ("the vehicle..."). Do not add facts, names, places or times that are not written. Translate Hindi faithfully.
+1. accident_description_original: transcribe the WHOLE handwritten paragraph in the section describing how the accident occurred (e.g. "Please describe how the accident occurred" / दुर्घटना कैसे हुई) — it may run over several lines and may continue below the printed question. Keep the original language. Handwriting is often untidy: read it in context, give your best reading of every word, and put [?] right after any word you are not sure of. Return null ONLY if that section is blank — never because some words are hard to read.
+2. accident_description_english: the same paragraph in simple, plain English — 1 to 2 short sentences, past tense, third person ("the vehicle..."). Translate Hindi faithfully; keep a [?] after any doubtful word (e.g. a place name). Do not add facts, names, places or times that are not written.
 3. driver_gender: from the "Details of Driver" section — MALE or FEMALE. null if not marked or not legible.
 4. driver_name: driver's name from "Details of Driver", as written. null if absent.
 5. accident_place_original: from the "Details of incident (Accident / Theft)" section, the "Exact place where incident occurred", transcribed as written (Hindi or English).
 6. accident_place_english: the same place written in English letters — transliterate place names (e.g. "गंगापुर जिला आगर" → "Gangapur, District Agar"); translate only common words like जिला (District), तहसील (Tehsil), गांव/ग्राम (Village), रोड (Road). Do not add anything that is not written.
 7. vehicle_registration: from the "Details of Vehicle" section, the "Registration No." of the vehicle, letters and digits only, uppercase, no spaces or hyphens (e.g. "MP 13 CC 5137" → "MP13CC5137"). null if absent.
-8. confidence: 0 to 1 for how sure you are about each item's legibility.
+8. confidence: 0 to 1 for how sure you are about each item's legibility (lower it when you used [?]).
 
-Use null for anything you cannot read. Never guess.`,
+For the accident description, always give your best reading as described in 1–2. For the other items use null if you cannot read them. Never invent anything that is not written.`,
   schema: {
     type: 'OBJECT',
     properties: {

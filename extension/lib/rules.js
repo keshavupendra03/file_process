@@ -27,6 +27,10 @@ export const FIXED = {
   'SLA COMMENTS ON TP LOSS': 'NA',
 };
 
+// Questions the CRM pre-fills with a wrong default (e.g. "Y"): our answer REPLACES what is there.
+// Every other question keeps an existing answer.
+export const OVERWRITE = ['WAS ANYONE HURT'];
+
 // Left blank on purpose (filled manually for now).
 export const SKIP = ["DRIVER'S RELATION TO INSURED", 'DRIVER TYPE - SELF / OTHER DRIVER / PARKED'];
 
@@ -65,6 +69,11 @@ export function buildAnswers({ claim, dl, lossDate, config }) {
     const desc = (claim.accident_description_english || '').trim();
     const w = lowConf(claim, 'accident_description', 'accident description');
     if (!desc) w.push('Accident description not found on the claim form');
+    const doubtful = (desc.match(/\[\?\]/g) || []).length;
+    if (doubtful) {
+      const written = claim.accident_description_original ? ` Written: "${claim.accident_description_original}"` : '';
+      w.push(`${doubtful} word(s) marked [?] were hard to read — check them against the claim form and delete the [?] marks.${written}`);
+    }
     const text = desc ? (config.accidentPrefix || '') + desc : '';
     set('SLA COMMENTS ON ACCIDENT', text, 'Claim form → how the accident occurred', w);
     set('CAUSE OF LOSS', text, 'Same as SLA COMMENTS ON ACCIDENT', w);
@@ -131,6 +140,10 @@ export function buildAnswers({ claim, dl, lossDate, config }) {
   }
 
   for (const q of SKIP) answers[norm(q)] = { value: '', source: 'Left blank (manual)', warnings: [], skip: true };
+  for (const q of OVERWRITE) {
+    const a = answers[norm(q)];
+    if (a) { a.overwrite = true; a.source += ' (replaces the CRM default)'; }
+  }
   return { answers, checks };
 }
 

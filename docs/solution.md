@@ -18,7 +18,9 @@ The extension fills; **the user reviews and saves**.
 2. Extension reads Job # and **Loss Date** from the appraisal header.
 3. Opens the document viewer (window name `subWind`), collects file URLs per section.
 4. Downloads only: `DULY COMPLETE CLAIM FORM` (all pages), `VERIFIED DRIVING LICENSE` (front+back).
-5. AI call per document type → strict JSON (schemas below).
+5. AI call per document type → strict JSON (schemas below). Claim-form pages are sent at up to 3000 px /
+   JPEG 92% (handwriting); licence images at 1600 px / 85%. The accident description is always given as a
+   best reading with doubtful words marked `[?]` — any `[?]` flags the row for review (not auto-filled).
 6. Rules engine (plain JS) → answer for every question.
 7. Review panel: question · proposed answer · source image · warnings. User can edit.
 8. "Fill" → writes answers into the Questionnaire rows. User clicks Save.
@@ -71,7 +73,7 @@ The extension fills; **the user reviews and saves**.
 | 27 | EXPECTED REPAIR TIME | Fixed `5 Days` |
 | 28 | SUMMARY | Fixed `NA` |
 | 29 | ANY DAMAGE TO TP PROPERTY | Fixed `NO` |
-| 30 | WAS ANYONE HURT | Fixed `NO` |
+| 30 | WAS ANYONE HURT | Fixed `NO` — **replaces** the CRM default `Y` (`OVERWRITE` in rules.js; only while the row still shows the value the panel saw) |
 | 31 | IS THIRD PARTY DAMAGE | Fixed `NO` |
 | 32 | SLA COMMENTS ON TP LOSS | Fixed `NA` |
 
@@ -93,7 +95,8 @@ All rules live in one config file (`rules.js`) so fixed values can be changed wi
    and the row is flagged + unticked (user decides).
 3. Non-transport validity is used (LMV); transport date only as a flagged fallback.
 4. The Questionnaire has exactly 32 questions — all covered (2 left blank on purpose).
-5. Existing answers are **kept**, never overwritten.
+5. Existing answers are **kept**, never overwritten — except questions listed in `OVERWRITE` (rules.js),
+   whose CRM default is wrong: currently only WAS ANYONE HURT (default `Y` → `NO`).
 6. AI: Google Gemini API key (user's choice of the free tier; can switch to a paid key in settings).
 
 ## 7. Vehicle Condition tab
@@ -151,7 +154,7 @@ Output file name = insured name. Nothing is written to the CRM.
 | Sheet 1 B7 | Insured Name | Claim Detail → Insured Name |
 | Sheet 1 D7 | Vehicle No | Claim Detail → Registration # |
 | Sheet 1 B8 | Policy No | Claim Detail → P400 Policy # |
-| Sheet 1 D8 | Contract Period | Policy Inception Date → "DD/MM/YYYY - DD/MM/YYYY" (start + `CONTRACT_YEARS` − 1 day; currently 2 per user's example) |
+| Sheet 1 D8 | Contract Period | Policy Inception Date → "DD/MM/YYYY - DD/MM/YYYY" (start + `CONTRACT_YEARS` − 1 day; 1 year, confirmed by user) |
 | Sheet 1 B14 | Location of Loss | Vehicle Condition → Place of Accident/Pickup Location (uppercased; AI place as flagged fallback) |
 | Sheet 1 B10 | Make | Claim Detail → Make (user's list said B9; the Make row is 10) |
 | Sheet 1 D10 | Date of Intimation | Claim Detail → Reported Date |
