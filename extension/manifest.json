@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "ITGI Claim Auto-fill",
+  "version": "0.2.8",
+  "description": "Reads claim documents with Gemini and fills the Siebel appraisal Questionnaire for review.",
+  "permissions": ["storage", "downloads"],
+  "host_permissions": [
+    "https://sso.iffcotokio.co.in/*",
+    "https://docmwebtop.itgi.co.in/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://sso.iffcotokio.co.in/finsechannel_enu/*"],
+      "js": ["content/crm-bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://sso.iffcotokio.co.in/finsechannel_enu/*"],
+      "js": ["content/crm.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://docmwebtop.itgi.co.in/DCTMWebUpload/*"],
+      "js": ["content/docs.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options/options.html",
+  "action": {
+    "default_title": "ITGI Claim Auto-fill — settings"
+  }
+}

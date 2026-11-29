@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ITGI Claim Auto-fill — Settings</title>
+  <style>
+    body { font-family: Segoe UI, Arial, sans-serif; max-width: 640px; margin: 32px auto; color: #222; font-size: 14px; }
+    h1 { font-size: 20px; }
+    label { display: block; margin-top: 18px; font-weight: 600; }
+    input[type=text], input[type=password], select { width: 100%; padding: 7px; margin-top: 6px; font-size: 14px; }
+    .hint { color: #666; font-size: 12px; margin-top: 4px; font-weight: normal; }
+    .row { display: flex; gap: 8px; align-items: end; }
+    .row > :first-child { flex: 1; }
+    button { margin-top: 20px; padding: 8px 18px; background: #0b7a3e; color: #fff; border: 0; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    button.secondary { background: #fff; color: #0b7a3e; border: 1px solid #0b7a3e; }
+    #status { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>ITGI Claim Auto-fill — Settings</h1>
+
+  <label>Reading documents with
+    <select id="provider">
+      <option value="gemini">Gemini API — automatic</option>
+      <option value="chatgpt-manual">ChatGPT website — you upload &amp; paste (POC)</option>
+    </select>
+    <div class="hint">ChatGPT mode saves the claim form and licence images to Downloads\ITGI-current, gives you a prompt to paste
+      into chatgpt.com, and reads the reply you paste back. The files are deleted once the reply is accepted.</div>
+  </label>
+
+  <label>Gemini API key
+    <input type="password" id="apiKey" autocomplete="off">
+    <div class="hint">Create one at aistudio.google.com → Get API key. Stored only in this browser.</div>
+  </label>
+
+  <div class="row">
+    <label>Model
+      <select id="model"></select>
+    </label>
+    <button class="secondary" id="load" type="button">Load models</button>
+  </div>
+
+  <label>Prefix for accident description
+    <input type="text" id="accidentPrefix">
+    <div class="hint">Added before the AI's description. Leave empty for none.</div>
+  </label>
+
+  <label><input type="checkbox" id="uppercase"> Write Questionnaire answers in UPPERCASE</label>
+
+  <label>Excel checklist template (.xlsx)
+    <input type="file" id="template" accept=".xlsx">
+    <div class="hint" id="templateInfo">No template uploaded.</div>
+  </label>
+
+  <label style="margin-top:28px; padding:10px; border:1px solid #e08080; background:#fde8e8; border-radius:4px;">
+    <input type="checkbox" id="allowWrite"> Allow writing to CRM
+    <div class="hint" style="color:#8a1f1f">The CRM is LIVE. Keep this OFF during development/testing — the panel then only previews answers.
+      Turn it on only when you are ready to fill a real claim.</div>
+  </label>
+
+  <button id="save" type="button">Save</button>
+  <div id="status"></div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
